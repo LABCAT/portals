@@ -32,6 +32,9 @@ importers:
       three:
         specifier: ^0.170.0
         version: 0.170.0
+      tone:
+        specifier: ^15.1.22
+        version: 15.1.22
       web-audio-beat-detector:
         specifier: ^8.2.39
         version: 8.2.39
