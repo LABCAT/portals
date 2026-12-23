@@ -14,6 +14,11 @@ export const sketchMetadata = {
     description: 'Continuum, movement three of Intergalactic Portals: a flight down a hyperspace tunnel of rushing starlight, flooded with the first movement\'s nebula by its pad.',
     sketch: 'PortalsSuite.js',
   },
+  'number-4': {
+    title: '#PortalsNo4',
+    description: 'Seeded portal rhythm game: an 8-bar drum and bass loop composed from a seed, hitting a portal ring in time.',
+    sketch: 'PortalsNo4.js',
+  },
 };
 
 export function getAllSketches() {

@@ -1,0 +1,181 @@
+---
+// PortalsNo4 controls: tempo, seed, mute/solo, source.
+// Talks to the sketch via window events:
+//   dispatch 'portals4:tempo' { bpm }
+//   dispatch 'portals4:seed-random'
+//   dispatch 'portals4:mute' { track }
+//   dispatch 'portals4:solo' { track }
+//   dispatch 'portals4:source' { source }  // 'seed' | 'theme'
+//   listen   'portals4:state' { seed, bpm, source, muted, solo }
+---
+
+<div class="p4-controls" data-p4-controls>
+  <label class="p4-controls__tempo" title="Tempo">
+    <span class="p4-controls__label">BPM</span>
+    <input class="p4-controls__range" type="range" min="60" max="180" value="90" data-p4-tempo />
+    <span class="p4-controls__value" data-p4-tempo-value>90</span>
+  </label>
+
+  <div class="p4-controls__seed" title="Seed">
+    <span class="p4-controls__label">Seed</span>
+    <span class="p4-controls__seed-value" data-p4-seed>0</span>
+    <button type="button" class="p4-controls__btn" data-p4-random title="Randomize seed">Rnd</button>
+  </div>
+
+  <label class="p4-controls__source" title="Compose from the seed, or play the written theme">
+    <span class="p4-controls__label">Source</span>
+    <select class="p4-controls__select" data-p4-source>
+      <option value="seed" selected>Seed</option>
+      <option value="theme">Theme</option>
+    </select>
+  </label>
+
+  <div class="p4-controls__tracks" aria-label="Tracks">
+    <div class="p4-controls__track" data-track="bass">
+      <span class="p4-controls__track-name">Bass</span>
+      <button type="button" class="p4-controls__btn p4-controls__btn--sm" data-p4-mute="bass" aria-pressed="false">M</button>
+      <button type="button" class="p4-controls__btn p4-controls__btn--sm" data-p4-solo="bass" aria-pressed="false">S</button>
+    </div>
+    <div class="p4-controls__track" data-track="kick">
+      <span class="p4-controls__track-name">Kick</span>
+      <button type="button" class="p4-controls__btn p4-controls__btn--sm" data-p4-mute="kick" aria-pressed="false">M</button>
+      <button type="button" class="p4-controls__btn p4-controls__btn--sm" data-p4-solo="kick" aria-pressed="false">S</button>
+    </div>
+    <div class="p4-controls__track" data-track="snare">
+      <span class="p4-controls__track-name">Snare</span>
+      <button type="button" class="p4-controls__btn p4-controls__btn--sm" data-p4-mute="snare" aria-pressed="false">M</button>
+      <button type="button" class="p4-controls__btn p4-controls__btn--sm" data-p4-solo="snare" aria-pressed="false">S</button>
+    </div>
+    <div class="p4-controls__track" data-track="hat">
+      <span class="p4-controls__track-name">Hat</span>
+      <button type="button" class="p4-controls__btn p4-controls__btn--sm" data-p4-mute="hat" aria-pressed="false">M</button>
+      <button type="button" class="p4-controls__btn p4-controls__btn--sm" data-p4-solo="hat" aria-pressed="false">S</button>
+    </div>
+  </div>
+</div>
+
+<style lang="scss">
+  .p4-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    font: 11px/1.2 monospace;
+    color: var(--lab-white);
+  }
+  .p4-controls__label {
+    opacity: 0.7;
+    margin-right: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .p4-controls__tempo,
+  .p4-controls__seed,
+  .p4-controls__source {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .p4-controls__range {
+    width: 90px;
+    accent-color: #0cdbf5;
+  }
+  .p4-controls__value,
+  .p4-controls__seed-value {
+    min-width: 28px;
+    font-variant-numeric: tabular-nums;
+  }
+  .p4-controls__select {
+    background: #111;
+    color: var(--lab-white);
+    border: 1px solid rgba(255,255,255,0.25);
+    padding: 2px 4px;
+    font: inherit;
+  }
+  .p4-controls__tracks {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: 4px;
+  }
+  .p4-controls__track {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+  }
+  .p4-controls__track-name {
+    opacity: 0.8;
+    margin-right: 2px;
+  }
+  .p4-controls__btn {
+    background: transparent;
+    color: var(--lab-white);
+    border: 1px solid rgba(255,255,255,0.35);
+    padding: 2px 6px;
+    font: inherit;
+    cursor: pointer;
+    min-height: 24px;
+  }
+  .p4-controls__btn:hover { border-color: #0cdbf5; color: #0cdbf5; }
+  .p4-controls__btn--sm { min-width: 22px; padding: 2px 4px; }
+  .p4-controls__btn[aria-pressed='true'] {
+    background: #0cdbf5;
+    color: #000;
+    border-color: #0cdbf5;
+  }
+  .p4-controls__btn[data-p4-solo][aria-pressed='true'] {
+    background: #ff0cb8;
+    border-color: #ff0cb8;
+  }
+</style>
+
+<script>
+  const tempo = document.querySelector<HTMLInputElement>('[data-p4-tempo]');
+  const tempoValue = document.querySelector<HTMLElement>('[data-p4-tempo-value]');
+  const seedEl = document.querySelector<HTMLElement>('[data-p4-seed]');
+  const randomBtn = document.querySelector<HTMLButtonElement>('[data-p4-random]');
+  const source = document.querySelector<HTMLSelectElement>('[data-p4-source]');
+
+  tempo?.addEventListener('input', () => {
+    const bpm = Number(tempo.value);
+    if (tempoValue) tempoValue.textContent = String(bpm);
+    window.dispatchEvent(new CustomEvent('portals4:tempo', { detail: { bpm } }));
+  });
+  randomBtn?.addEventListener('click', () => {
+    window.dispatchEvent(new CustomEvent('portals4:seed-random'));
+  });
+  source?.addEventListener('change', () => {
+    window.dispatchEvent(new CustomEvent('portals4:source', { detail: { source: source.value } }));
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('[data-p4-mute]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      window.dispatchEvent(new CustomEvent('portals4:mute', { detail: { track: btn.dataset.p4Mute } }));
+    });
+  });
+  document.querySelectorAll<HTMLButtonElement>('[data-p4-solo]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      window.dispatchEvent(new CustomEvent('portals4:solo', { detail: { track: btn.dataset.p4Solo } }));
+    });
+  });
+
+  window.addEventListener('portals4:state', (event) => {
+    const d = (event as CustomEvent<any>).detail || {};
+    if (seedEl && d.seed !== undefined) seedEl.textContent = String(d.seed);
+    if (tempo && d.bpm !== undefined) {
+      tempo.value = String(d.bpm);
+      if (tempoValue) tempoValue.textContent = String(d.bpm);
+    }
+    if (source && d.source !== undefined) source.value = d.source;
+    const muted = d.muted || {};
+    const solo = d.solo || {};
+    document.querySelectorAll<HTMLButtonElement>('[data-p4-mute]').forEach((btn) => {
+      const t = btn.dataset.p4Mute || '';
+      btn.setAttribute('aria-pressed', muted[t] ? 'true' : 'false');
+    });
+    document.querySelectorAll<HTMLButtonElement>('[data-p4-solo]').forEach((btn) => {
+      const t = btn.dataset.p4Solo || '';
+      btn.setAttribute('aria-pressed', solo[t] ? 'true' : 'false');
+    });
+  });
+</script>

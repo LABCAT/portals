@@ -12,6 +12,8 @@ export default defineConfig({
   vite: {
     ...astroAnimationsViteConfig(),
     resolve: {
+      // The linked zen-engine must share this repo's Tone, or it gets its own transport.
+      dedupe: ['tone'],
       alias: {
         ...astroAnimationsViteAliases(),
         '@sketches': '/src/sketches',

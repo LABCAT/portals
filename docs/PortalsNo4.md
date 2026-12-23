@@ -24,8 +24,8 @@ Build the package in `/var/www/animation-lab`:
 1. `src/seed.js` — mulberry32 + `seedToInt`; deterministic, no `Math.random`.
 2. `src/theory.js` — C minor scale/chord tables, chord tones, degree -> chord.
 3. `src/score.js` — pure `createScore(seed, { bpm, theme })`: engine unit is 2 bars,
-   4/4, 16th steps, C minor (test fixture); the No4 theme is 8 bars (two 4-bar halves),
-   D harmonic minor, 90 BPM (double-time drums ≈180; 60/75 options), **drums + bass** (lead follows).
+   4/4, 16th steps, C minor (test fixture); the No4 score is one generated
+   8-bar loop, 90 BPM (double-time drums ≈180; 60/75 options), **drums + bass**.
 4. `src/engine.js` — Tone.js playback: MonoSynth bass, MembraneSynth kick,
    NoiseSynth snare; compressor + limiter; `Tone.Part` on the Transport; loop;
    `start` / `stop` / `setBpm` (ramp) / `dispose`.
@@ -38,9 +38,9 @@ engine addition.
 
 1. `PortalsNo4.js` sketch + `number-4` metadata, mounted on `/number-4`.
 2. Consume `@labcat2020/zen-engine` (link the package; do not publish yet).
-3. Portal ring: drums + bass + lead lanes, blocks travel to a hit line, hits flash.
+3. Portal ring: drums + bass lanes, blocks travel to a hit line, hits flash.
 4. Control panel drawer (freestyle): tempo slider, seed display + randomize,
-   mute/solo per layer, pattern switch, 8-bar/4-bar split, half-time switch, play/pause.
+   mute/solo per layer, source (seed/theme), half-time switch, play/pause.
 5. `?seed=` makes notes and look reproducible.
 
 Out of scope for the MVP: samples, learning overlay, chords, energy/bounce, offline
@@ -48,9 +48,11 @@ reel render, block sequencer.
 
 Locked MVP decisions:
 
-- **8 bars** (two 4-bar halves), the suite loop.
-- **D harmonic minor**, tempo 60/75/90 (default 90).
-- **Layers:** drums + bass + lead (chords later).
+- **One 8-bar loop**, composed from the seed. No 4-bar split.
+- **Fully generative:** the seed picks the drum pattern, key, scale and bass line. The
+  drums are always double-time drum and bass; sounds are the same for every seed. The MIDI
+  theme is a reference only. Tempo 60/75/90 (default 90).
+- **Layers:** drums + bass only for now. Lead and chords come later.
 - **Drums**: kick, snare, hats.
 - **Functional visual only**: ring, lanes, hit flash. No final portal shader look.
 
@@ -100,7 +102,15 @@ role = root | chordTone | passing | accent
 - Score -> `Tone.Part` on the Transport with lookahead; loop the bar(s).
 - Tempo change ramps over a bar (`Transport.bpm.rampTo`).
 
-## Visual
+## Visual (first version, 2026-12-23)
+
+- You fly down a tunnel. Distance along it is musical time, so each bass note reaches
+  the edge of the screen as it plays. Drums are small accents.
+- `src/lib/no4Look.js` turns the seed into a look: 6 bass shapes, 6 tunnel shapes,
+  4 walls, 3 paths, plus camera and colour. `src/shaders/portalsNo4.frag` draws it.
+- `?step=` freezes a point in the loop (0–128). The I key hides the seed details.
+
+## Visual (original brief)
 
 - Circular playfield; bars are sectors; a now-line sweeps; notes are blocks
   travelling to a hit line.
@@ -112,7 +122,7 @@ role = root | chordTone | passing | accent
 
 - Reuse the lab `ControlPanel` slide-out slot; add `PortalsNo4Controls.astro`.
 - MVP freestyle controls: tempo slider (60-180, default 90), seed display +
-  randomize, mute/solo per layer, pattern switch, 8-bar/4-bar split, half-time switch.
+  randomize, mute/solo per layer, source (seed/theme), half-time switch.
 - Play/pause comes from the shared cluster.
 - Promote to the shared panel only once proven (shared risk).
 

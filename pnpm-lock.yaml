@@ -20,6 +20,9 @@ importers:
       '@labcat2020/p5.audioreactive-capture':
         specifier: ^0.1.5
         version: 0.1.5(p5@2.2.3)
+      '@labcat2020/zen-engine':
+        specifier: link:../../packages/zen-engine
+        version: link:../../packages/zen-engine
       '@tonejs/midi':
         specifier: ^2.0.28
         version: 2.0.28
